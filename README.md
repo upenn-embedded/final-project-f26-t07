@@ -1,179 +1,146 @@
-# EMG Sky Defender
+# Final Project
 
-**ESE 5190 Smart Devices — Fall 2026 Final Project**  
-**Team Number:** 07  
-**Team Name:** TBD
+**Team Number:** 7
 
-| Team Member | Email |
-| --- | --- |
-| TBD | TBD |
-| TBD | TBD |
-| TBD | TBD |
+**Team Name:** Muscle Memory
 
-**Repository:** https://github.com/upenn-embedded/final-project-f26-t07  
-**GitHub Pages:** To be added for the final report.
+| Team Member Name | Email Address       |
+|------------------|---------------------|
+| Fengyuan Chen    | cfengyu@engineering.upenn.edu |
+| Xianwei Xu       | xianwei@engineering.upenn.edu |
+| Haiyue Zhuang    | zhuang2@engineering.upenn.edu |
+
+**GitHub Repository URL:** https://github.com/upenn-embedded/final-project-f26-t07
+
+**GitHub Pages Website URL:** [for final submission]*
 
 ## Final Project Proposal
 
 ### 1. Abstract
 
-We plan to build a standalone airplane shooting game controlled by forearm muscle activity. Two analog electromyography (EMG) sensors measure left and right forearm activation. An ATmega328PB Xplained Mini moves the aircraft left when the left forearm contracts and right when the right forearm contracts. The game appears on a small color LCD, with a buzzer for sound effects and a button for menu controls. All gameplay runs on the microcontroller without a computer.
+We plan to build an airplane shooting game controlled by EMG signals from both forearms. Each arm has a MyoWare 2.0 module; we use its RAW output and build the rest of the analog signal conditioning (filtering, rectification and envelope detection) ourselves. An ATmega328PB microcontroller reads both signals and controls the airplane: contracting the left arm moves it left, and contracting the right arm moves it right. The game runs on a small color LCD, the score is shown on a 4-digit display, a buzzer plays sound effects, and a button starts, pauses or resets the game. The device runs from a USB power bank without a computer.
 
 ### 2. Motivation
 
-We want to explore an alternative to a conventional game controller by using muscle activity as an input. The main challenge is making a noisy, user-dependent signal control the aircraft smoothly while the device updates the game and sound. This project combines analog sensing, signal processing, and embedded game development in an interactive demonstration.
+This project explores how muscle activity can provide an intuitive way to control a game. Players use their arms to move the airplane instead of using a joystick. The main challenge is turning noisy EMG signals into stable and responsive controls while keeping the game running smoothly. By combining muscle sensing with embedded game development, the project demonstrates how biological signals can support interactive devices.
 
-**Gameplay:** each forearm is calibrated separately. Left-only activation moves the aircraft left at a fixed speed; right-only activation moves it right. When both arms are relaxed or both are active, the aircraft stops at its current position. The aircraft fires automatically. Players earn points by hitting enemies and lose lives on collision. A button starts, pauses, and restarts the game; a long press requests recalibration. Each channel uses its own threshold and filtering to reduce unintended movement.
+**Gameplay.** EMG signals from both arms control the airplane’s movement. Contracting the muscles in the left arm moves the airplane left, while contracting the muscles in the right arm moves it right. The airplane stays in place when both arms are relaxed. The airplane automatically fires upward at descending enemies throughout gameplay. A scoring system tracks the player’s progress, and the game ends when the player reaches the target score or loses all lives. A short button press starts or pauses the game, while a long press resets it.
 
 ### 3. System Block Diagram
 
-~~~mermaid
-flowchart TD
-    P["Protected power bank and regulated supply"] --> M["ATmega328PB: signal processing and game"]
-    P --> L["Left forearm EMG sensor"]
-    P --> R["Right forearm EMG sensor"]
-    L -->|ADC channel A| M
-    R -->|ADC channel B| M
-    B["Pushbutton"] -->|GPIO| M
-    M -->|SPI| D["Adafruit 1.8-inch ST7735R LCD"]
-    M -->|Timer PWM| S["Buzzer"]
-    P --> D
-    P --> S
-~~~
-
-The MCU alternately samples the two conditioned analog envelopes, filters each signal, and determines the movement direction. Timers and interrupts coordinate sensing, gameplay, and audio. Two independent EMG channels are required; each module uses its specified measurement and reference electrodes.
-
-We will reuse the Lab 4 **ATmega328PB Xplained Mini** and **Adafruit 1.8-inch 128 × 160 TFT LCD with an ST7735R controller**, connected over SPI. Two analog EMG modules will be added; their exact models remain subject to compatibility and budget checks. A protected power bank supplies the required regulated rails. We will use simple graphics and redraw only changed areas. Timer0 is used for LCD backlight PWM in the Lab 4 setup, so other timing functions must avoid conflicts.
-
-The design covers **noise filtering, timers, and interrupts**, plus ADC acquisition and the required SPI peripheral. The two EMG sensors and button provide three input devices; the LCD and buzzer provide two outputs. Firmware will use bare-metal, register-level C.
+![](3.png)
 
 ### 4. Design Sketches
 
-![Preliminary console design sketches](docs/design-sketch.svg)
-
-The device will be a small tabletop console with a portrait display, a button below it, and a buzzer inside. One EMG sensor attaches to each forearm, with both cables secured at the enclosure entrance. The screen shows score and lives at the top, enemies above, and the player's aircraft at the bottom.
-
-The sketch shows a preliminary console layout; the EMG input area will accommodate two sensor connections. It proposes a 150 × 120 × 60 mm enclosure. Dimensions and display cutouts will be checked against the actual parts. A simple secured prototype enclosure is sufficient; 3D printing or laser cutting may be used if time permits.
+![](4.png)
 
 ### 5. Software Requirements Specification (SRS)
 
-EMG = electromyography; ADC = analog-to-digital converter; FPS = frames per second. These are proposed targets, to be validated during development.
+sEMG = surface electromyography; ADC = analog-to-digital converter; FPS = frames per second.
 
 | ID | Requirement | Validation |
 | --- | --- | --- |
-| SRS-01 | The system shall sample each EMG envelope at 1,000 samples/s ±5% during gameplay. | Measure per-channel sampling timing with a logic analyzer. |
-| SRS-02 | Calibration shall record 3 seconds relaxed and 3 seconds comfortable contraction for each arm and reject insufficient signal separation. | Test both channels separately and an invalid calibration. |
-| SRS-03 | Left-only or right-only activation shall produce movement in the corresponding direction within 150 ms; neither or both active shall stop movement within 150 ms. | Test all four input combinations with synthetic analog signals and timing capture. |
-| SRS-04 | The game shall display moving objects at at least 20 FPS during normal play. | Measure frame-update timing. |
-| SRS-05 | The game shall support automatic firing, enemy collisions, score, lives, and a game-over state. | Demonstrate each event and check the resulting score/state. |
-| SRS-06 | The button shall support start, pause/resume, restart, and recalibration; the game shall run for 10 minutes without an unexpected reset. | Run an interaction checklist and a timed gameplay test. |
+| SRS-01 | The program shall sample each EMG envelope channel at 1000 samples/s ±5% during gameplay. | Measure the sampling interval for each channel. |
+| SRS-02 | The program shall smooth each sampled envelope to reduce short-term fluctuations and update the processed value at least 10 times per second. | Apply a repeatable test signal and compare fluctuations before and after smoothing. |
+| SRS-03 | The program shall calibrate each arm separately at start-up using relaxed and contracted readings to set an independent activation threshold. | Confirm that each threshold distinguishes relaxed and contracted inputs for its arm. |
+| SRS-04 | A single-arm muscle contraction shall move the airplane in the corresponding direction within 200 ms. When both arms are relaxed or both are active, the airplane shall stop within 200 ms. | Test all four input combinations and measure the response time. |
+| SRS-05 | The game shall update moving objects at 20 FPS or more during normal play. | Measure the time between game-frame updates. |
+| SRS-06 | The game shall support automatic firing, enemy collisions, lives and score tracking on the 7-segment display. It shall show a win state at the target score and a game-over state when all lives are lost. | Test each game event and confirm the displayed score, lives and end state. |
+| SRS-07 | A short button press shall start, pause or resume the game. A long press shall reset the game. | Test each button action in the relevant game states. |
 
 ### 6. Hardware Requirements Specification (HRS)
 
-SPI = serial peripheral interface; TFT LCD = color display; PWM = pulse-width modulation.
+SPI = serial peripheral interface; I2C = inter-integrated circuit; PWM = pulse-width modulation.
 
 | ID | Requirement | Validation |
 | --- | --- | --- |
-| HRS-01 | The device shall include two independent analog EMG sensors on separate ADC inputs and one pushbutton. | Demonstrate both inputs. |
-| HRS-02 | Both sensor outputs shall stay within the MCU's recommended ADC input range in the tested operating conditions. | Check documentation and measure the interface before connecting it to the MCU. |
-| HRS-03 | The device shall use the Lab 4 Adafruit 1.8-inch 128 × 160 ST7735R LCD over SPI. | Inspect the module and demonstrate the game display. |
-| HRS-04 | A separate buzzer shall produce distinguishable hit and game-over sounds. | Demonstrate both sounds and measure the drive signal. |
-| HRS-05 | The device shall run from a protected power bank for at least 30 minutes with supply rails within component specifications. | Measure the rails and perform a timed power test. |
-| HRS-06 | The electronics shall be secured in an enclosure with covered conductors and strain-relieved cables for both sensors. | Inspect the assembly and cable retention. |
-
-During body-connected operation, the device will use standalone battery power with no computer, charger, programmer, or mains-connected instrument attached. Instrumented electrical tests will use synthetic input with the person disconnected. We will review the setup with the teaching team before live testing.
+| HRS-01 | The device shall use two MyoWare 2.0 modules to collect EMG signals from the left and right arms independently. | Test each channel separately and confirm its response to muscle contraction. |
+| HRS-02 | Each RAW output shall pass through filter and rectifier circuits to produce an envelope signal before reaching a separate MCU ADC input. The conditioned signals shall stay within the ADC’s operating input range. | Measure the envelope outputs and check their voltage range. |
+| HRS-03 | The device shall include a physical pushbutton connected to a GPIO input on the MCU. | Confirm that pressing and releasing the button changes the input state. |
+| HRS-04 | The device shall display the game on an Adafruit 1.8-inch 128 × 160 ST7735R LCD over SPI. | Demonstrate the game graphics on the LCD. |
+| HRS-05 | The device shall show the score on a 4-digit 7-segment display over I2C and provide sound feedback through a piezo buzzer. | Check the displayed score and demonstrate the sound output. |
 
 ### 7. Bill of Materials (BOM)
 
-Amounts below are planning allowances, not supplier quotes. Confirm exact parts and lab stock before ordering.
+| Part role | Component | Interface / pins | Distributor | Cost (USD) |
+| --- | --- | --- | --- | ---: |
+| Processor | ATmega328PB Xplained Mini | - | Course kit | 0 |
+| Sensor (input) | MyoWare 2.0 Muscle Sensor, left forearm (RAW pin) | Analog, PC0 (ADC0) | Adafruit 6423 | 43.50 |
+| Sensor (input) | MyoWare 2.0 Muscle Sensor, right forearm (RAW pin) | Analog, PC1 (ADC1) | Adafruit 6423 | 43.50 |
+| Sensor consumable | Disposable Ag/AgCl snap electrodes, 24 mm, 4 packs of 6 | - | Adafruit 2773 | 23.80 |
+| Signal conditioning | Op-amps (TL072 / LM358), 1N4148 diodes, resistors, capacitors | Analog, between RAW and the ADC | Detkin lab stock | 0 |
+| Input | Tactile pushbutton | GPIO, PD2 (INT0) | Detkin inventory | 0 |
+| Actuator (output) | 1.8-inch TFT LCD, ST7735R | SPI, PB2/PB3/PB5 + PB0/PB1 | Course kit (Lab 4) | 0 |
+| Actuator (output) | 4-digit 7-segment display, HT16K33 backpack | I2C, PC4/PC5, address 0x70 | Detkin inventory | 0 |
+| Actuator (output) | Passive piezo buzzer | PWM, PD3 (OC2B) | Detkin lab stock | 0 |
+| Power | USB power bank (protected cells) and cable | - | Team-owned | 0 |
+| Mechanical | Baseplate, M3 standoffs, cable anchors | - | Lab scrap and stock | 0 |
+| **Total** | | | | **110.80** |
 
-| Component | Qty | Candidate / purpose | Allowance (USD) |
-| --- | --- | --- | ---: |
-| MCU board | 1 | ATmega328PB Xplained Mini from Lab 4 | 0 — existing |
-| Analog EMG modules | 2 | Independent left/right envelope outputs; exact models TBD | 90 |
-| Electrodes and accessories | 2 sets | Manufacturer-specified electrode setup for both forearms | 40 |
-| SPI TFT LCD | 1 | Adafruit 1.8-inch 128 × 160 ST7735R from Lab 4 | 0 — existing |
-| Buzzer and driver parts | 1 set | Audio feedback | 5 |
-| Button and passives | 1 set | Menu input and supporting components | 3 |
-| Power bank and cable | 1 | Standalone power | 15 |
-| Wiring and connectors | 1 set | Electrical assembly | 10 |
-| Enclosure | 1 | Secured console | 10 |
-| Contingency | — | Price changes / additional parts | 15 |
-| **Total** | | **Reuses Lab 4 MCU/LCD; excludes unquoted shipping/tax** | **188** |
-
-**Course BOM spreadsheet:** TBD — add the completed course-provided Google Sheet link before submission. The provisional $188 total exceeds the course's approximately $150 budget. Check lab stock and compatible sensor options, or request additional budget through the teaching team before ordering. No purchases have been made.
+[ESE5190 F26 Final Project BOM - t07 Muscle Memory](https://docs.google.com/spreadsheets/d/1JgwIcQRr_E9OqjIS_sP6G0-o9DP68DThLmwJhobmcfU/edit?usp=sharing)
 
 ### 8. Final Demo Goals
 
-At a tabletop station, we will demonstrate separate left/right calibration, left-arm/left and right-arm/right movement, stop behavior for both relaxed or both active, automatic firing, enemy hits, score/lives, sound effects, pause, and restart. The device will operate independently from a power bank. We will also present measurements showing how the SRS and HRS targets were evaluated.
+The demo runs at a tabletop station from a USB power bank. A visitor wears fresh electrodes on both forearms, runs a 30-second calibration and plays. We will show left and right movement, the stop behaviour, automatic firing, enemy hits, score, lives, sound effects, pause and restart, together with scope captures of the RAW signal and each conditioning stage.
 
-The MVP will include a complete basic game with both EMG channels, LCD, button, and buzzer functioning together. The final version will improve control stability and packaging. The main risks are noisy muscle signals and slow display updates; we will test sensing early and keep the graphics simple. Wireless communication and variable-speed muscle control are outside the core scope.
+Constraints: the station needs a table and about one metre of space, each visitor needs about a minute for electrode placement and calibration, and no mains-powered equipment may be connected while electrodes are worn. The main risk is EMG noise; the MyoWare ENV output is our fallback if our own envelope stage underperforms.
 
 ### 9. Sprint Planning
 
-| Milestone | Goal | Proposed division of work |
+| Milestone | Goal | Division of work |
 | --- | --- | --- |
-| Concept / parts meeting — by Nov 6 | Confirm components, power setup, and orders. | All members |
-| Sprint #1 — Nov 13 | Test both EMG channels, display, button, and buzzer individually; begin integration. | A: dual-channel sensing; B: display; C: timing and audio |
-| Sprint #2 / MVP — Nov 20 | Combine calibrated muscle control with a playable game. | A: left/right control tuning; B: game mechanics; C: integration |
-| Final demo — course date TBD | Complete enclosure, improve reliability, and validate requirements. | All members |
-| Final report — course date TBD | Prepare video, photos, results, and reflection. | All members |
-
-Named assignments will be agreed by the team. Each sprint will record progress, next tasks, and evidence for at least one hardware and one software requirement. Confirm dates against the live course schedule; the manual's parts-order cutoff is Nov 16.
-
-**Before submission:** fill in team details, confirm component choices, and add the course BOM spreadsheet link.
+| Preparation - by Nov 6 | Confirm the hardware and prepare the required components. | All members |
+| Sprint #1 - Nov 13 | Acquire and condition one EMG signal, read it through the MCU ADC, and demonstrate airplane movement on the LCD. | Fengyuan: signal conditioning circuit. Xianwei: LCD display. Haiyue: ADC sampling and signal processing. |
+| Sprint #2 - Nov 20 | Use both arms to control airplane movement and implement automatic shooting, enemies, scoring, and button controls. | Fengyuan: second EMG channel and signal tuning. Xianwei: game logic. Haiyue: system integration, score display, and buzzer. |
+| Final demo - date TBD | Improve control stability, complete hardware assembly, and test the system against the requirements. | All members |
+| Final report - date TBD | Document the final design, demonstration, test results, and conclusions. | All members |
 
 ## Sprint Review #1
 
 ### Last week's progress
-TBD.
+TBD
 
 ### Current state of project
-Proposal stage; performance has not yet been tested.
+TBD
 
 ### Next week's plan
-TBD — record owners, estimated effort, and completion criteria.
+TBD
 
 ## Sprint Review #2
 
 ### Last week's progress
-TBD.
+TBD
 
 ### Current state of project
-TBD.
+TBD
 
 ### Next week's plan
-TBD — record owners, estimated effort, and completion criteria.
+TBD
 
 ## MVP Demo
 
-To be updated with the integrated demo, requirement status, and remaining work.
+TBD
 
 ## Final Report
 
 ### 1. Video
-TBD — final demo video, at most 5 minutes.
+TBD
 
 ### 2. Images
-TBD — photographs of the completed device and internal assembly.
+TBD
 
 ### 3. Results
 
 #### 3.1 Software Requirements Specification (SRS) Results
-To be updated with measured results and evidence; no targets have been verified yet.
+TBD
 
 #### 3.2 Hardware Requirements Specification (HRS) Results
-To be updated with measured results and evidence; no targets have been verified yet.
+TBD
 
 ### 4. Conclusion
-To be completed after development and testing.
+TBD
 
 ## References
 
-- ESE5190 Fall 2026 Final Project Manual.
-- ESE5190 Fall 2026 Lab 4: Pong manual — MCU, LCD, and existing display setup.
-- [Official project template](https://github.com/upenn-embedded/final-project-skeleton).
-- Development tools: MPLAB X IDE and the Lab 4 AVR C toolchain. Display support: course-provided ST7735 driver and team-written Lab 4 graphics functions.
-- EMG module datasheets and any additional library references will be added after selection.
+ESE 5190 Fall 2026 Final Project Manual.
 
-Firmware will be written and understood by the team, following the course's AI and external-library rules. This proposal describes planned behavior, not completed implementation.
