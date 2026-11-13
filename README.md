@@ -98,13 +98,50 @@ Constraints: the station needs a table and about one metre of space, each visito
 ## Sprint Review #1
 
 ### Last week's progress
-TBD
+
+The MyoWare sensors we ordered on October 29 had not arrived by November 11, so we tested the circuit with a function generator in place of the RAW output.
+
+**HRS-02, signal conditioning circuit.** We built both channels of the envelope circuit on a breadboard, one for each arm, with TLV2462 op-amps on a single 5 V supply. Both channels use the same circuit, shown below. It has an inverting band-pass stage with a gain of about 2.2, a precision rectifier and a 3.4 Hz envelope filter, all referenced to a 2.0 V virtual ground.
+
+![Envelope circuit](docs/sprint1/circuitlab_schematic.png)
+
+![Both channels on the breadboard](docs/sprint1/breadboard.jpg)
+
+With a 100 Hz sine input at a 2.5 V offset, the left-arm output rises with the input amplitude and stays well inside the 0 to 5 V ADC range.
+
+| Input | Expected output | Measured output |
+| --- | --- | --- |
+| Off | 2.00 V | 1.99 V |
+| 200 mVpp | 2.14 V | 2.10 V |
+| 600 mVpp | 2.42 V | 2.36 V |
+| 1.0 Vpp | 2.70 V | 2.64 V |
+
+| Off | 200 mVpp | 600 mVpp | 1.0 Vpp |
+| --- | --- | --- | --- |
+| ![](docs/sprint1/out_input_off.jpg) | ![](docs/sprint1/out_200mVpp.jpg) | ![](docs/sprint1/out_600mVpp.jpg) | ![](docs/sprint1/out_1Vpp.jpg) |
+
+While debugging we found two problems. The output first sat at the wrong level because the 2.0 V reference was not connected to the op-amp inputs. The function generator also had to be set to High Z, because at 50 Ω the real output was twice the displayed value.
+
+**SRS-02, smoothing.** Timer1 interrupts every 1 ms and the firmware averages every 50 samples, so the smoothed value updates 20 times per second. We used a test signal that switches between 410 and 600 counts with up to 40 counts of noise. The standard deviation dropped from about 23 counts to about 3 counts, a reduction of more than 85%.
+
+![SRS-02 result](docs/sprint1/srs02_plot.png)
+
+Code: [commit 25ac121](https://github.com/upenn-embedded/final-project-f26-t07/commit/25ac121957ac1c0fe32dc2a79152e62f85e79420)
 
 ### Current state of project
-TBD
+
+- Both conditioning channels are built and work with a simulated input.
+- The firmware samples, smooths and prints data over UART. It still uses a test signal in place of the ADC reading.
+- Hardware status: the op-amps, diodes and passive parts come from Detkin. Two MyoWare sensors and electrodes are ordered from DigiKey and have not arrived. We plan to add our own IMU as a second input.
 
 ### Next week's plan
-TBD
+
+| Task | Owner | Estimated time |
+| --- | --- | --- |
+| Connect the MyoWare sensors when they arrive | Fengyuan | 2 h |
+| Read both channels with the ADC at 1 kHz, SRS-01 | Haiyue | 3 h |
+| Calibrate each arm separately, SRS-03 | Haiyue | 3 h |
+| Move the airplane on the LCD with the two channels | Xianwei | 4 h |
 
 ## Sprint Review #2
 
