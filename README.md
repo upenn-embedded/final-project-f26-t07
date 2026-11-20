@@ -146,13 +146,60 @@ Code: [commit 25ac121](https://github.com/upenn-embedded/final-project-f26-t07/c
 ## Sprint Review #2
 
 ### Last week's progress
-TBD
+
+![Test setup](docs/sprint2/setup.jpg)
+
+**HRS-01 and HRS-02, real EMG signal.** The two MyoWare 2.0 sensors arrived this week. We soldered header pins to VIN, GND and RAW and connected the left-arm sensor to the conditioning circuit. With the arm relaxed the output stays at about 2.0 V, and a contraction raises it to a maximum of 2.35 V, well inside the 0 to 5 V ADC range. To make the contraction response larger we changed R6 from 10 kΩ to 22 kΩ and C3 from 4.7 µF to 2.2 µF, which raises the envelope gain by 2.2 times and keeps the same 3.4 Hz cutoff.
+
+![Left arm, relaxed then contracted](docs/sprint2/emg_left_scope.jpg)
+
+While testing we found that the output picked up a large 60 Hz signal when the sensor touched metal or when the circuit was powered from the laptop USB. We now power the circuit from the bench supply and only share ground with the MCU.
+
+**SRS-01, sampling rate.** Timer1 interrupts every 1 ms and reads ADC0 and ADC1 in the interrupt. PD4 goes high during each sample. The oscilloscope measures 999.74 Hz on PD4, so both channels are sampled 1000 times per second. Reading both channels takes about 0.22 ms of each 1 ms period.
+
+![PD4 at 1 kHz](docs/sprint2/srs01_pd4_1khz.jpg)
+
+**SRS-03, calibration.** After a button press the program asks for each arm to relax and then contract, counts down 3, 2, 1 and averages 2 s of smoothed readings. With both MyoWare sensors on the arms, the left arm read 411 relaxed and 458 contracted, and the right arm read 413 relaxed and 503 contracted. In this run each threshold was the midpoint, 434 for the left arm and 458 for the right arm. Because this needed a strong contraction, we then moved the threshold to one third of the way from the relaxed value to the contracted value, so a lighter contraction still counts.
+
+![Calibration of both arms over UART](docs/sprint2/srs03_calibration_both.png)
+
+**SRS-04, response time.** After calibration the program watches the raw samples and the smoothed decision and prints how long the decision takes after each input change. We tested all four cases with real EMG on both arms: left only, right only, both relaxed and both contracted. Over 22 changes the slowest decision took 67 ms, well below the 200 ms limit. The airplane on the LCD is not connected yet, so this covers the decision in the firmware.
+
+![Response time over UART](docs/sprint2/srs04_response.png)
+
+
+**Game implementation.** We implemented an airplane shooting game on the ST7735 LCD using the ATmega328PB microcontroller. A joystick currently controls the airplane's left and right movement, while the airplane fires automatically. The game offers three difficulty levels for players to choose from. Three types of enemies have different health, movement patterns, and attack abilities. Four boss battles appear as the score increases, each introducing stronger attacks and additional challenges. Players start with six HP and can obtain shield and rapid-fire upgrades, as well as an ultimate laser attack. Defeating a boss restores the player's health and permanently increases the firing rate. Two buttons are used to pause the game, change difficulty levels, and activate the ultimate attack.
+
+![Game hardware setup](docs/sprint2/0cd66e30a91beedc12a52972b514ada1.jpg)
+
+Requirements covered by the game firmware in gamedesign/main.c:
+
+HRS-04: the game runs on the ST7735 LCD over SPI.
+HRS-03: two pushbuttons on PC1 and PC2 are read as GPIO inputs with debouncing.
+SRS-05: the main loop updates the game every 40 ms, which is 25 frames per second. We still need to measure it.
+SRS-06: automatic firing, three enemy types, four bosses, collisions, six HP, the score, a win screen at 100 points and a game-over screen all work. The score is shown on the LCD for now, not yet on the 7-segment display.
+SRS-07: a short press on PC1 pauses and resumes the game. A long press currently changes the difficulty level instead of resetting the game.
+
+**Next steps, EMG integration.** The EMG side already works on its own: the ATmega328PB reads both channels through ADC0 and ADC1, calibrates each arm and decides left, right or stop. The next step is to replace the joystick input in the game with this decision. Contracting the left forearm will move the airplane left and contracting the right forearm will move it right. When neither or both muscles are active, the airplane will stay in place. Before merging the two programs, the game buttons need to move off PC1, because PC0 and PC1 are now used by the two EMG channels. After that we will measure the airplane response time on the LCD for all four input cases and test how stable the control is during gameplay.
+
 
 ### Current state of project
-TBD
+
+1. The full chain works for both arms: MyoWare, conditioning circuit, ADC sampling at 1 kHz, smoothing, calibration and the left, right or stop decision.
+2. The airplane shooting game runs on the LCD with joystick and button controls, and the overall game design is complete.
+3. The EMG decision is not connected to the LCD game yet.
+4. Hardware status: both MyoWare sensors and the electrodes have arrived. All other parts come from Detkin.
 
 ### Next week's plan
-TBD
+
+| Task | Owner | Estimated time |
+| --- | --- | --- |
+| Control the airplane on the LCD with the left, right or stop result | Haiyue, Xianwei | 4 h |
+| Measure the airplane response time on the LCD for all four input cases, SRS-04 | Haiyue | 1 h |
+| Score on the 7-segment display and sound effects on the buzzer, HRS-05 | Haiyue | 3 h |
+| Move the game buttons off PC1 so both EMG channels can use ADC0 and ADC1 | Xianwei | 1 h |
+| Measure the frame rate and make a long press reset the game, SRS-05 and SRS-07 | Xianwei | 2 h |
+| MVP slides and demo video for November 25 | All | 2 h |
 
 ## MVP Demo
 

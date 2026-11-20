@@ -20,3 +20,9 @@
 
 #User Specific Files
 *.atsuo
+
+# MPLAB X build output
+build/
+dist/
+.generated_files/
+**/nbproject/private/
