@@ -174,11 +174,15 @@ While testing we found that the output picked up a large 60 Hz signal when the s
 
 Requirements covered by the game firmware in gamedesign/main.c:
 
-HRS-04: the game runs on the ST7735 LCD over SPI.
-HRS-03: two pushbuttons on PC1 and PC2 are read as GPIO inputs with debouncing.
-SRS-05: the main loop updates the game every 40 ms, which is 25 frames per second. We still need to measure it.
-SRS-06: automatic firing, three enemy types, four bosses, collisions, six HP, the score, a win screen at 100 points and a game-over screen all work. The score is shown on the LCD for now, not yet on the 7-segment display.
-SRS-07: a short press on PC1 pauses and resumes the game. A long press currently changes the difficulty level instead of resetting the game.
+HRS-04: The game runs on the ST7735 LCD over SPI.
+
+HRS-03: Two pushbuttons on PC1 and PC2 are used as GPIO inputs with debouncing.
+
+SRS-05: The game uses a 40 ms update interval, targeting 25 FPS. The actual frame rate still needs to be measured.
+
+SRS-06: The main game features, including enemies, bosses, scoring, buffs, and the ultimate laser, are implemented. The score is displayed on the LCD but not yet on the 7-segment display.
+
+SRS-07: A short press on PC1 pauses or resumes the game, while a long press changes the difficulty level instead of resetting the game. PC2 activates the ultimate laser when available.
 
 **Next steps, EMG integration.** The EMG side already works on its own: the ATmega328PB reads both channels through ADC0 and ADC1, calibrates each arm and decides left, right or stop. The next step is to replace the joystick input in the game with this decision. Contracting the left forearm will move the airplane left and contracting the right forearm will move it right. When neither or both muscles are active, the airplane will stay in place. Before merging the two programs, the game buttons need to move off PC1, because PC0 and PC1 are now used by the two EMG channels. After that we will measure the airplane response time on the LCD for all four input cases and test how stable the control is during gameplay.
 
