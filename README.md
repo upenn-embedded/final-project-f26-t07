@@ -206,8 +206,77 @@ SRS-07: A short press on PC1 pauses or resumes the game, while a long press chan
 | MVP slides and demo video for November 25 | All | 2 h |
 
 ## MVP Demo
+**Slide:** [EMG Sky Defender MVP Demo](https://docs.google.com/presentation/d/1b3ydUyvCLjcVwmvxEubzZ16bW3_em0lZ7Cvflk6axo4/edit?usp=sharing)
 
-TBD
+![Playing the game with both forearms](docs/mvp/emg_play.jpg)
+
+### 1. System block diagram and hardware
+Each forearm has its own chain: a MyoWare 2.0 sensor, our envelope circuit, then one ADC input of the ATmega328PB. The circuit uses TLV2462 op-amps on a single 5 V supply with a 2.0 V reference. It band-passes the RAW signal at 16 to 480 Hz, rectifies it and smooths it at 3.4 Hz. The output is about 2.0 V when relaxed and rises with effort. Everything runs from a USB power bank.
+
+| Part | Pins |
+| --- | --- |
+| Left and right envelopes | PC0, PC1 |
+| LCD over SPI, backlight | PB0 to PB5, PD6 |
+| Pause, laser, calibration buttons | PC3, PC2, SW0 |
+
+### 2. Firmware
+The EMG code and the game run as one program, game_emg.X.
+1. A 1 ms Timer1 interrupt reads both channels and keeps the game clock.
+2. Every 50 samples gives one smoothed value per arm.
+3. At start-up the LCD guides each arm through relax and contract. An arm turns on at a quarter of its range and off below an eighth.
+4. One arm on moves the jet that way. Both or neither stops it.
+5. The game reads this direction every 40 ms and redraws the LCD.
+
+We wrote the ADC, Timer1 and button code and the game, on top of the Lab 4 ST7735 driver.
+
+### 3. Demo
+1. Put fresh electrodes on both forearms and power everything from the power bank.
+2. Calibrate both arms on the LCD.
+3. Show both envelopes on the oscilloscope in Roll mode, each rising only with its own arm.
+4. Show the 1 kHz sampling pulse on PD4.
+5. Play the game with both arms: the jet follows each arm and stops when both are relaxed, then pause and the ultimate laser.
+
+### 4. Software requirements
+| ID | Status | How we measured, result |
+| --- | --- | --- |
+| SRS-01 | Met | Oscilloscope on PD4, which goes high while the ISR reads both channels: 999.74 Hz. |
+| SRS-02 | Met | Repeatable test signal: 20 updated values per second, and the noise standard deviation dropped from 23 to 3 counts. |
+| SRS-03 | Met | Each arm gets its own threshold. In a live test over UART the left arm read 409 relaxed and 458 contracted, and the right arm 408 and 451. A held arm keeps its direction. |
+| SRS-04 | Partial | The firmware decision took at most 67 ms over 22 input changes in all four cases. The jet on the LCD still has to be timed. |
+| SRS-05 | Partial | The game runs on a 40 ms frame, 25 FPS by design. The real frame rate still has to be measured. |
+| SRS-06 | Partial | Firing, collisions, lives, score and both end states work on the LCD. The score on the 7-segment display is still to do. |
+| SRS-07 | Partial | A short press pauses and resumes. A long press changes the difficulty for now and will be changed to reset the game. |
+
+### 5. Hardware requirements
+| ID | Status | How we measured, result |
+| --- | --- | --- |
+| HRS-01 | Met | Oscilloscope on each output: each one rises only with its own arm. |
+| HRS-02 | Met | The envelope sits at 2.0 V relaxed and peaks at 2.35 V, inside the 0 to 5 V ADC range. |
+| HRS-03 | Met | The PC3 pause button and the PC2 laser button change state when pressed. |
+| HRS-04 | Met | The full game runs on the ST7735R LCD over SPI. |
+| HRS-05 | To do | HT16K33 7-segment display on PC4 and PC5 over I2C, buzzer PWM on PD3. |
+
+### 6. Remaining work
+| Task | Owner |
+| --- | --- |
+| Time the jet on the LCD from arm input to movement, SRS-04 | Haiyue, Xianwei |
+| Score on the 7-segment display and sound on the buzzer, HRS-05 | Haiyue |
+| Long press resets the game, and measure the frame rate, SRS-05 and SRS-07 | Xianwei |
+| Cardboard enclosure with windows for the LCD and the buttons | Fengyuan |
+
+### 7. Riskiest part
+The riskiest part is the EMG signal itself，it is small and changes from day to day. The left arm went from 409 relaxed to 458 contracted, only 49 counts or about 0.24 V apart. Old electrodes gave a clear response one day and almost none the next, and the lab environment can add 60 Hz pickup.
+
+How we plan to de-risk it:
+1. New electrodes and an alcohol wipe for every session.
+2. Calibrate every player, with separate on and off levels for each arm.
+3. Run only from the power bank, away from mains equipment.
+4. If the signal is still too small, double the envelope gain with R6 47 kΩ and C3 1 µF.
+5. As a last fallback, use the MyoWare ENV output instead of our envelope stage.
+
+### 8. Questions for the teaching team
+1. Is a cardboard enclosure with cut-outs enough for the casework requirement?
+2. Can we get more electrode pads from Detkin for testing and Demo Day?
 
 ## Final Report
 

@@ -6,8 +6,8 @@
 #include "emg.h"
 
 #define WINDOW 50 // 50 samples per average, one smoothed value every 50 ms
-#define CAL_COUNT 40 // 40 smoothed values = 2 s of recording
-#define MIN_DIFF 30 // contracted must be at least this much above relaxed
+#define CAL_COUNT 20 // 20 smoothed values = 1 s of recording
+#define MIN_DIFF 20 // contracted must be at least this much above relaxed
 
 // button: SW0 on the Xplained Mini
 #define BUTTON_DDR DDRB
@@ -24,6 +24,12 @@ volatile uint8_t smooth_ready = 0;
 
 uint16_t threshold_left = 0;
 uint16_t threshold_right = 0;
+// a side that is on only turns off again below its release level
+uint16_t release_left = 0;
+uint16_t release_right = 0;
+// whether each side currently counts as contracted
+uint8_t left_active = 0;
+uint8_t right_active = 0;
 
 uint16_t adc_read(uint8_t channel) {
     ADMUX = (1 << REFS0) | channel; // AVcc reference
@@ -124,7 +130,7 @@ void countdown(void) {
     _delay_ms(1000);
 }
 
-// average of 2 s of smoothed values, channel 0 is left, 1 is right
+// average of 1 s of smoothed values, channel 0 is left, 1 is right
 uint16_t measure_average(uint8_t channel) {
     uint32_t sum = 0;
     uint8_t count = 0;
@@ -145,8 +151,9 @@ uint16_t measure_average(uint8_t channel) {
     return sum / CAL_COUNT;
 }
 
-// returns the threshold for one arm, repeats until relaxed and contracted are far enough apart
-uint16_t calibrate_arm(uint8_t channel, const char *arm) {
+// returns the threshold for one arm and stores its release level,
+// repeats until relaxed and contracted are far enough apart
+uint16_t calibrate_arm(uint8_t channel, const char *arm, uint16_t *release) {
     while (1) {
         printf("%s RELAX\r\n", arm);
         countdown();
@@ -159,9 +166,11 @@ uint16_t calibrate_arm(uint8_t channel, const char *arm) {
         printf("relaxed %u, contracted %u\r\n", relaxed, contracted);
 
         if (contracted > relaxed + MIN_DIFF) {
-            // one third of the way up from relaxed, so a weaker contraction still counts
+            // turn on a quarter of the way up from relaxed, so a light contraction counts
             uint16_t diff = contracted - relaxed;
-            uint16_t threshold = relaxed + diff / 3;
+            uint16_t threshold = relaxed + diff / 4;
+            // turn off only an eighth of the way up, so small dips while holding do not count
+            *release = relaxed + diff / 8;
             return threshold;
         }
         printf("Try again\r\n");
@@ -172,8 +181,8 @@ void emg_calibrate(void) {
     printf("Press button to calibrate\r\n");
     wait_for_button();
 
-    threshold_left = calibrate_arm(0, "LEFT");
-    threshold_right = calibrate_arm(1, "RIGHT");
+    threshold_left = calibrate_arm(0, "LEFT", &release_left);
+    threshold_right = calibrate_arm(1, "RIGHT", &release_right);
 
     printf("L: %u, R: %u\r\n", threshold_left, threshold_right);
     printf("Press button to start\r\n");
@@ -201,12 +210,35 @@ int8_t direction_from(uint16_t left_val, uint16_t right_val) {
     return DIR_STOP;
 }
 
-// direction from the smoothed values, this is what the game uses
+// a side turns on above its threshold and turns off below its release level,
+// in between it keeps its current state
+uint8_t update_active(uint8_t active, uint16_t value, uint16_t threshold, uint16_t release) {
+    if (active) {
+        if (value < release) {
+            return 0;
+        }
+        return 1;
+    }
+    if (value > threshold) {
+        return 1;
+    }
+    return 0;
+}
+
+// direction from the smoothed values with hysteresis, this is what the game uses
 int8_t emg_get_direction(void) {
     uint16_t left_val = emg_get_left();
     uint16_t right_val = emg_get_right();
-    int8_t direction = direction_from(left_val, right_val);
-    return direction;
+    left_active = update_active(left_active, left_val, threshold_left, release_left);
+    right_active = update_active(right_active, right_val, threshold_right, release_right);
+
+    if (left_active && !right_active) {
+        return DIR_LEFT;
+    }
+    if (right_active && !left_active) {
+        return DIR_RIGHT;
+    }
+    return DIR_STOP;
 }
 
 // direction from the latest raw samples, only used to time the response
