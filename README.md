@@ -211,6 +211,9 @@ SRS-07: A short press on PC1 pauses or resumes the game, while a long press chan
 ![Playing the game with both forearms](docs/mvp/emg_play.jpg)
 
 ### 1. System block diagram and hardware
+
+![System block diagram](3.png)
+
 Each forearm has its own chain: a MyoWare 2.0 sensor, our envelope circuit, then one ADC input of the ATmega328PB. The circuit uses TLV2462 op-amps on a single 5 V supply with a 2.0 V reference. It band-passes the RAW signal at 16 to 480 Hz, rectifies it and smooths it at 3.4 Hz. The output is about 2.0 V when relaxed and rises with effort. Everything runs from a USB power bank.
 
 | Part | Pins |
@@ -230,11 +233,10 @@ The EMG code and the game run as one program, game_emg.X.
 We wrote the ADC, Timer1 and button code and the game, on top of the Lab 4 ST7735 driver.
 
 ### 3. Demo
-1. Put fresh electrodes on both forearms and power everything from the power bank.
-2. Calibrate both arms on the LCD.
-3. Show both envelopes on the oscilloscope in Roll mode, each rising only with its own arm.
-4. Show the 1 kHz sampling pulse on PD4.
-5. Play the game with both arms: the jet follows each arm and stops when both are relaxed, then pause and the ultimate laser.
+ Put fresh electrodes on both forearms and power everything from the power bank.
+ Calibrate both arms on the LCD.
+ Show both envelopes on the oscilloscope in Roll mode, each rising only with its own arm.
+ Play the game with both arms: the jet follows each arm and stops when both are relaxed, then pause and the ultimate laser.
 
 ### 4. Software requirements
 | ID | Status | How we measured, result |
