@@ -6,6 +6,7 @@
                    projectFiles="true">
       <itemPath>uart.h</itemPath>
       <itemPath>emg.h</itemPath>
+      <itemPath>buzzer.h</itemPath>
       <itemPath>ST7735.h</itemPath>
       <itemPath>LCD_GFX.h</itemPath>
       <itemPath>ASCII_LUT.h</itemPath>
@@ -25,6 +26,7 @@
       <itemPath>main.c</itemPath>
       <itemPath>uart.c</itemPath>
       <itemPath>emg.c</itemPath>
+      <itemPath>buzzer.c</itemPath>
       <itemPath>ST7735.c</itemPath>
       <itemPath>LCD_GFX.c</itemPath>
     </logicalFolder>

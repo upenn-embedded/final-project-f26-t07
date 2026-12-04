@@ -10,6 +10,7 @@
 #include "LCD_GFX.h"
 #include "uart.h"
 #include "emg.h"
+#include "buzzer.h"
 
 // ========================================
 // Game Configuration
@@ -1596,8 +1597,11 @@ static void damage_player(void)
 
     if (shieldStacks > 0)
         shieldStacks--;
-    else if (lives > 0)
+    else if (lives > 0) {
         lives--;
+        // short high beep when the player loses health
+        buzzer_beep(BUZZER_HIT_TOP, 100);
+    }
 
     invincible = 20;
 
@@ -2201,6 +2205,9 @@ static void end_screen(uint8_t won)
 {
     uint8_t held = 0;
 
+    // long low beep when the game ends
+    buzzer_beep(BUZZER_END_TOP, 600);
+
     LCD_setScreen(BLACK);
 
     if (won) {
@@ -2241,6 +2248,8 @@ static void end_screen(uint8_t won)
     );
 
     while (1) {
+
+        buzzer_update();
 
         // hold the right arm to restart
         if (emg_get_direction() == DIR_RIGHT) {
@@ -2374,6 +2383,7 @@ int main(void)
     uart_init();
     lcd_init();
     button_init();
+    buzzer_init();
     emg_init();
     sei();
 
@@ -2403,6 +2413,9 @@ int main(void)
 
             uint32_t now = millis_now();
             uint8_t wasPaused = paused;
+
+            // turns the beep off when its time is over
+            buzzer_update();
 
             // Buttons
             handle_pause_button(now);
