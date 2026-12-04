@@ -1,0 +1,25 @@
+uint32_t frameDone = millis_now();
+
+if (!fpsTracking) {
+    fpsStart = frameDone;
+    fpsFrames = 0;
+    fpsTracking = 1;
+} else {
+    fpsFrames++;
+    uint32_t fpsElapsed = frameDone - fpsStart;
+
+    if (fpsElapsed >= 5000UL) {
+        uint32_t fps10 =
+            (uint32_t)fpsFrames * 10000UL / fpsElapsed;
+
+        fpsStart = frameDone;
+        uint16_t measuredFrames = fpsFrames;
+        fpsFrames = 0;
+
+        printf("FPS=%u.%u N=%u ms=%lu\r\n",
+               (unsigned int)(fps10 / 10UL),
+               (unsigned int)(fps10 % 10UL),
+               (unsigned int)measuredFrames,
+               (unsigned long)fpsElapsed);
+    }
+}
