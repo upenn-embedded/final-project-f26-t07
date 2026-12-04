@@ -248,7 +248,7 @@ We wrote the ADC, Timer1 and button code and the game, on top of the Lab 4 ST773
 | HRS-02 | Met | The envelope sits at 2.0 V relaxed and peaks at 2.35 V, inside the 0 to 5 V ADC range. |
 | HRS-03 | Met | The PC3 pause button and the PC2 laser button change state when pressed. |
 | HRS-04 | Met | The full game runs on the ST7735R LCD over SPI. |
-| HRS-05 | Implemented | The piezo buzzer sounds when the player loses health and when the game ends. |
+| HRS-05 | Met | The piezo buzzer sounds when the player loses health and when the game ends. |
 
 ### 6. Remaining work
 | Task | Owner |
