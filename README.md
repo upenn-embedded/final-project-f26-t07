@@ -308,7 +308,7 @@ How we plan to de-risk it:
 | SRS-05 — Gameplay | The gameplay check covered automatic fire, collisions, lives, score on the LCD, and the win and game-over states. | Met |
 | SRS-06 — Button controls | A short press paused or resumed play, and a long press changed the difficulty. | Met |
 
-[PD4 oscilloscope trace (SRS-01)](docs/sprint2/srs01_pd4_1khz.jpg) · [Smoothing test plot (SRS-02)](docs/sprint1/srs02_plot.png) · [Calibration UART capture (SRS-03)](docs/sprint2/srs03_calibration_both.png)
+[PD4 oscilloscope trace (SRS-01)](docs/sprint2/srs01_pd4_1khz.jpg) · [Smoothing test plot (SRS-02)](docs/sprint1/srs02_plot.png) · [Calibration UART capture (SRS-03)](docs/sprint2/srs03_calibration_both.png) · [Frame-rate UART capture (SRS-04)](docs/mvp/srs04_fps.png)
 
 #### 3.2 Hardware Requirements Specification (HRS) Results
 
