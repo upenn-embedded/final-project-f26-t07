@@ -43,9 +43,9 @@ sEMG = surface electromyography; ADC = analog-to-digital converter; FPS = frames
 | SRS-01 | The program shall sample each EMG envelope channel at 1000 samples/s ±5% during gameplay. | Measure the sampling interval for each channel. |
 | SRS-02 | The program shall smooth each sampled envelope to reduce short-term fluctuations and update the processed value at least 10 times per second. | Apply a repeatable test signal and compare fluctuations before and after smoothing. |
 | SRS-03 | The program shall calibrate each arm separately at start-up using relaxed and contracted readings to set an independent activation threshold. | Confirm that each threshold distinguishes relaxed and contracted inputs for its arm. |
-| SRS-05 | The game shall update moving objects at 20 FPS or more during normal play. | Count game-frame updates over timed windows and report the measured FPS over UART. |
-| SRS-06 | The game shall support automatic firing, enemy collisions, lives and score tracking on the LCD. It shall show a win state at the target score and a game-over state when all lives are lost. | Test each game event and confirm the displayed score, lives and end state. |
-| SRS-07 | A short button press shall pause or resume the game. A long press shall change the difficulty level. | Test each button action in the relevant game states. |
+| SRS-04 | The game shall update moving objects at 20 FPS or more during normal play. | Count game-frame updates over timed windows and report the measured FPS over UART. |
+| SRS-05 | The game shall support automatic firing, enemy collisions, lives and score tracking on the LCD. It shall show a win state at the target score and a game-over state when all lives are lost. | Test each game event and confirm the displayed score, lives and end state. |
+| SRS-06 | A short button press shall pause or resume the game. A long press shall change the difficulty level. | Test each button action in the relevant game states. |
 
 ### 6. Hardware Requirements Specification (HRS)
 
@@ -172,11 +172,11 @@ HRS-04: The game runs on the ST7735 LCD over SPI.
 
 HRS-03: Two pushbuttons on PC1 and PC2 are used as GPIO inputs with debouncing.
 
-SRS-05: The game uses a 40 ms update interval, targeting 25 FPS. See the frame-rate test results below.
+SRS-04: The game uses a 40 ms update interval, targeting 25 FPS. See the frame-rate test results below.
 
-SRS-06: The main game features, including enemies, bosses, scoring, buffs, and the ultimate laser, are implemented. The score is displayed on the LCD.
+SRS-05: The main game features, including enemies, bosses, scoring, buffs, and the ultimate laser, are implemented. The score is displayed on the LCD.
 
-SRS-07: A short press on PC1 pauses or resumes the game, while a long press changes the difficulty level. PC2 activates the ultimate laser when available.
+SRS-06: A short press on PC1 pauses or resumes the game, while a long press changes the difficulty level. PC2 activates the ultimate laser when available.
 
 **Next steps, EMG integration.** The EMG side already works on its own: the ATmega328PB reads both channels through ADC0 and ADC1, calibrates each arm and decides left, right or stop. The next step is to replace the joystick input in the game with this decision. Contracting the left forearm will move the airplane left and contracting the right forearm will move it right. When neither or both muscles are active, the airplane will stay in place. Before merging the two programs, the game buttons need to move off PC1, because PC0 and PC1 are now used by the two EMG channels. After that we will test how stable the control is during gameplay.
 
@@ -195,7 +195,7 @@ SRS-07: A short press on PC1 pauses or resumes the game, while a long press chan
 | Control the airplane on the LCD with the left, right or stop result | Haiyue, Xianwei | 4 h |
 | Add buzzer cues for damage and game over, HRS-05 | Haiyue | 3 h |
 | Move the game buttons off PC1 so both EMG channels can use ADC0 and ADC1 | Xianwei | 1 h |
-| Measure the frame rate, SRS-05 | Xianwei | 2 h |
+| Measure the frame rate, SRS-04 | Xianwei | 2 h |
 | MVP slides and demo video for November 25 | All | 2 h |
 
 ## MVP Demo
@@ -237,9 +237,9 @@ We wrote the ADC, Timer1 and button code and the game, on top of the Lab 4 ST773
 | SRS-01 | Met | Oscilloscope on PD4, which goes high while the ISR reads both channels: 999.74 Hz. |
 | SRS-02 | Met | Repeatable test signal: 20 updated values per second, and the noise standard deviation dropped from 23 to 3 counts. |
 | SRS-03 | Met | Each arm gets its own threshold. In a live test over UART the left arm read 409 relaxed and 458 contracted, and the right arm 408 and 451. A held arm keeps its direction. |
-| SRS-05 | Met | The UART frame-rate test reported 24.7–24.8 FPS in approximately 5-second windows, above the 20 FPS requirement. |
-| SRS-06 | Met | Firing, collisions, lives, score and both end states work on the LCD. |
-| SRS-07 | Met | A short press pauses or resumes play. A long press changes the difficulty level. |
+| SRS-04 | Met | The UART frame-rate test reported 24.7–24.8 FPS in approximately 5-second windows, above the 20 FPS requirement. |
+| SRS-05 | Met | Firing, collisions, lives, score and both end states work on the LCD. |
+| SRS-06 | Met | A short press pauses or resumes play. A long press changes the difficulty level. |
 
 ### 5. Hardware requirements
 | ID | Status | How we measured, result |
@@ -281,7 +281,7 @@ TBD
 
 #### 3.1 Software Requirements Specification (SRS) Results
 
-**Frame-rate test (SRS-05).** The [FPS test firmware](FPS_Test) counted frame updates over approximately 5-second windows and reported the frame count, elapsed time and calculated FPS over UART. The terminal log shows 124–125 frames per window and a measured rate of **24.7–24.8 FPS**, above the 20 FPS requirement.
+**Frame-rate test (SRS-04).** The [FPS test firmware](FPS_Test) counted frame updates over approximately 5-second windows and reported the frame count, elapsed time and calculated FPS over UART. The terminal log shows 124–125 frames per window and a measured rate of **24.7–24.8 FPS**, above the 20 FPS requirement.
 
 <img width="1758" height="1118" alt="UART terminal showing frame-rate measurements of 24.7–24.8 FPS" src="https://github.com/user-attachments/assets/aa08c3bc-18c9-46c9-98f2-91182ca1d0a9" />
 
