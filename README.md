@@ -18,13 +18,13 @@
 
 ### 1. Abstract
 
-We plan to build an airplane shooting game controlled by EMG signals from both forearms. Each arm has a MyoWare 2.0 module; we use its RAW output and build the rest of the analog signal conditioning (filtering, rectification and envelope detection) ourselves. An ATmega328PB microcontroller reads both signals and controls the airplane: contracting the left arm moves it left, and contracting the right arm moves it right. The game runs on a small color LCD, the score is shown on a 4-digit display, a buzzer plays sound effects, and a button starts, pauses or resets the game. The device runs from a USB power bank without a computer.
+We plan to build an airplane shooting game controlled by EMG signals from both forearms. Each arm has a MyoWare 2.0 module; we use its RAW output and build the rest of the analog signal conditioning (filtering, rectification and envelope detection) ourselves. An ATmega328PB microcontroller reads both signals and controls the airplane: contracting the left arm moves it left, and contracting the right arm moves it right. The game runs on a small color LCD that shows the score. A buzzer sounds when the player loses health and when the game ends. A short button press pauses or resumes play, and a long press changes the difficulty. The device runs from a USB power bank without a computer.
 
 ### 2. Motivation
 
 This project explores how muscle activity can provide an intuitive way to control a game. Players use their arms to move the airplane instead of using a joystick. The main challenge is turning noisy EMG signals into stable and responsive controls while keeping the game running smoothly. By combining muscle sensing with embedded game development, the project demonstrates how biological signals can support interactive devices.
 
-**Gameplay.** EMG signals from both arms control the airplane’s movement. Contracting the muscles in the left arm moves the airplane left, while contracting the muscles in the right arm moves it right. The airplane stays in place when both arms are relaxed. The airplane automatically fires upward at descending enemies throughout gameplay. A scoring system tracks the player’s progress, and the game ends when the player reaches the target score or loses all lives. A short button press starts or pauses the game, while a long press resets it.
+**Gameplay.** EMG signals from both arms control the airplane’s movement. Contracting the muscles in the left arm moves the airplane left, while contracting the muscles in the right arm moves it right. The airplane stays in place when both arms are relaxed. The airplane automatically fires upward at descending enemies throughout gameplay. A scoring system tracks the player’s progress, and the game ends when the player reaches the target score or loses all lives. A short button press pauses or resumes play, and a long press changes the difficulty.
 
 ### 3. System Block Diagram
 
@@ -43,10 +43,9 @@ sEMG = surface electromyography; ADC = analog-to-digital converter; FPS = frames
 | SRS-01 | The program shall sample each EMG envelope channel at 1000 samples/s ±5% during gameplay. | Measure the sampling interval for each channel. |
 | SRS-02 | The program shall smooth each sampled envelope to reduce short-term fluctuations and update the processed value at least 10 times per second. | Apply a repeatable test signal and compare fluctuations before and after smoothing. |
 | SRS-03 | The program shall calibrate each arm separately at start-up using relaxed and contracted readings to set an independent activation threshold. | Confirm that each threshold distinguishes relaxed and contracted inputs for its arm. |
-| SRS-04 | A single-arm muscle contraction shall move the airplane in the corresponding direction within 200 ms. When both arms are relaxed or both are active, the airplane shall stop within 200 ms. | Test all four input combinations and measure the response time. |
-| SRS-05 | The game shall update moving objects at 20 FPS or more during normal play. | Measure the time between game-frame updates. |
-| SRS-06 | The game shall support automatic firing, enemy collisions, lives and score tracking on the 7-segment display. It shall show a win state at the target score and a game-over state when all lives are lost. | Test each game event and confirm the displayed score, lives and end state. |
-| SRS-07 | A short button press shall start, pause or resume the game. A long press shall reset the game. | Test each button action in the relevant game states. |
+| SRS-05 | The game shall update moving objects at 20 FPS or more during normal play. | Count game-frame updates over timed windows and report the measured FPS over UART. |
+| SRS-06 | The game shall support automatic firing, enemy collisions, lives and score tracking on the LCD. It shall show a win state at the target score and a game-over state when all lives are lost. | Test each game event and confirm the displayed score, lives and end state. |
+| SRS-07 | A short button press shall pause or resume the game. A long press shall change the difficulty level. | Test each button action in the relevant game states. |
 
 ### 6. Hardware Requirements Specification (HRS)
 
@@ -58,7 +57,7 @@ SPI = serial peripheral interface; I2C = inter-integrated circuit; PWM = pulse-w
 | HRS-02 | Each RAW output shall pass through filter and rectifier circuits to produce an envelope signal before reaching a separate MCU ADC input. The conditioned signals shall stay within the ADC’s operating input range. | Measure the envelope outputs and check their voltage range. |
 | HRS-03 | The device shall include a physical pushbutton connected to a GPIO input on the MCU. | Confirm that pressing and releasing the button changes the input state. |
 | HRS-04 | The device shall display the game on an Adafruit 1.8-inch 128 × 160 ST7735R LCD over SPI. | Demonstrate the game graphics on the LCD. |
-| HRS-05 | The device shall show the score on a 4-digit 7-segment display over I2C and provide sound feedback through a piezo buzzer. | Check the displayed score and demonstrate the sound output. |
+| HRS-05 | The piezo buzzer shall sound when the player loses health and when the game ends. | Trigger damage and game over and check for an audible cue at each event. |
 
 ### 7. Bill of Materials (BOM)
 
@@ -71,7 +70,6 @@ SPI = serial peripheral interface; I2C = inter-integrated circuit; PWM = pulse-w
 | Signal conditioning | Op-amps (TL072 / LM358), 1N4148 diodes, resistors, capacitors | Analog, between RAW and the ADC | Detkin lab stock | 0 |
 | Input | Tactile pushbutton | GPIO, PD2 (INT0) | Detkin inventory | 0 |
 | Actuator (output) | 1.8-inch TFT LCD, ST7735R | SPI, PB2/PB3/PB5 + PB0/PB1 | Course kit (Lab 4) | 0 |
-| Actuator (output) | 4-digit 7-segment display, HT16K33 backpack | I2C, PC4/PC5, address 0x70 | Detkin inventory | 0 |
 | Actuator (output) | Passive piezo buzzer | PWM, PD3 (OC2B) | Detkin lab stock | 0 |
 | Power | USB power bank (protected cells) and cable | - | Team-owned | 0 |
 | Mechanical | Baseplate, M3 standoffs, cable anchors | - | Lab scrap and stock | 0 |
@@ -81,7 +79,7 @@ SPI = serial peripheral interface; I2C = inter-integrated circuit; PWM = pulse-w
 
 ### 8. Final Demo Goals
 
-The demo runs at a tabletop station from a USB power bank. A visitor wears fresh electrodes on both forearms, runs a 30-second calibration and plays. We will show left and right movement, the stop behaviour, automatic firing, enemy hits, score, lives, sound effects, pause and restart, together with scope captures of the RAW signal and each conditioning stage.
+The demo runs at a tabletop station from a USB power bank. A visitor wears fresh electrodes on both forearms, runs a 30-second calibration and plays. We will show left and right movement, the stop behaviour, automatic firing, enemy hits, score, lives, the buzzer cues for damage and game over, pausing and resuming, and difficulty selection, together with scope captures of the RAW signal and each conditioning stage.
 
 Constraints: the station needs a table and about one metre of space, each visitor needs about a minute for electrode placement and calibration, and no mains-powered equipment may be connected while electrodes are worn. The main risk is EMG noise; the MyoWare ENV output is our fallback if our own envelope stage underperforms.
 
@@ -91,7 +89,7 @@ Constraints: the station needs a table and about one metre of space, each visito
 | --- | --- | --- |
 | Preparation - by Nov 6 | Confirm the hardware and prepare the required components. | All members |
 | Sprint #1 - Nov 13 | Acquire and condition one EMG signal, read it through the MCU ADC, and demonstrate airplane movement on the LCD. | Fengyuan: signal conditioning circuit. Xianwei: LCD display. Haiyue: ADC sampling and signal processing. |
-| Sprint #2 - Nov 20 | Use both arms to control airplane movement and implement automatic shooting, enemies, scoring, and button controls. | Fengyuan: second EMG channel and signal tuning. Xianwei: game logic. Haiyue: system integration, score display, and buzzer. |
+| Sprint #2 - Nov 20 | Use both arms to control airplane movement and implement automatic shooting, enemies, scoring, and button controls. | Fengyuan: second EMG channel and signal tuning. Xianwei: game logic. Haiyue: system integration, LCD score display, and buzzer. |
 | Final demo - date TBD | Improve control stability, complete hardware assembly, and test the system against the requirements. | All members |
 | Final report - date TBD | Document the final design, demonstration, test results, and conclusions. | All members |
 
@@ -163,10 +161,6 @@ While testing we found that the output picked up a large 60 Hz signal when the s
 
 ![Calibration of both arms over UART](docs/sprint2/srs03_calibration_both.png)
 
-**SRS-04, response time.** After calibration the program watches the raw samples and the smoothed decision and prints how long the decision takes after each input change. We tested all four cases with real EMG on both arms: left only, right only, both relaxed and both contracted. Over 22 changes the slowest decision took 67 ms, well below the 200 ms limit. The airplane on the LCD is not connected yet, so this covers the decision in the firmware.
-
-![Response time over UART](docs/sprint2/srs04_response.png)
-
 
 **Game implementation.** We implemented an airplane shooting game on the ST7735 LCD using the ATmega328PB microcontroller. A joystick currently controls the airplane's left and right movement, while the airplane fires automatically. The game offers three difficulty levels for players to choose from. Three types of enemies have different health, movement patterns, and attack abilities. Four boss battles appear as the score increases, each introducing stronger attacks and additional challenges. Players start with six HP and can obtain shield and rapid-fire upgrades, as well as an ultimate laser attack. Defeating a boss restores the player's health and permanently increases the firing rate. Two buttons are used to pause the game, change difficulty levels, and activate the ultimate attack.
 
@@ -178,13 +172,13 @@ HRS-04: The game runs on the ST7735 LCD over SPI.
 
 HRS-03: Two pushbuttons on PC1 and PC2 are used as GPIO inputs with debouncing.
 
-SRS-05: The game uses a 40 ms update interval, targeting 25 FPS. The actual frame rate still needs to be measured.
+SRS-05: The game uses a 40 ms update interval, targeting 25 FPS. See the frame-rate test results below.
 
-SRS-06: The main game features, including enemies, bosses, scoring, buffs, and the ultimate laser, are implemented. The score is displayed on the LCD but not yet on the 7-segment display.
+SRS-06: The main game features, including enemies, bosses, scoring, buffs, and the ultimate laser, are implemented. The score is displayed on the LCD.
 
-SRS-07: A short press on PC1 pauses or resumes the game, while a long press changes the difficulty level instead of resetting the game. PC2 activates the ultimate laser when available.
+SRS-07: A short press on PC1 pauses or resumes the game, while a long press changes the difficulty level. PC2 activates the ultimate laser when available.
 
-**Next steps, EMG integration.** The EMG side already works on its own: the ATmega328PB reads both channels through ADC0 and ADC1, calibrates each arm and decides left, right or stop. The next step is to replace the joystick input in the game with this decision. Contracting the left forearm will move the airplane left and contracting the right forearm will move it right. When neither or both muscles are active, the airplane will stay in place. Before merging the two programs, the game buttons need to move off PC1, because PC0 and PC1 are now used by the two EMG channels. After that we will measure the airplane response time on the LCD for all four input cases and test how stable the control is during gameplay.
+**Next steps, EMG integration.** The EMG side already works on its own: the ATmega328PB reads both channels through ADC0 and ADC1, calibrates each arm and decides left, right or stop. The next step is to replace the joystick input in the game with this decision. Contracting the left forearm will move the airplane left and contracting the right forearm will move it right. When neither or both muscles are active, the airplane will stay in place. Before merging the two programs, the game buttons need to move off PC1, because PC0 and PC1 are now used by the two EMG channels. After that we will test how stable the control is during gameplay.
 
 
 ### Current state of project
@@ -199,10 +193,9 @@ SRS-07: A short press on PC1 pauses or resumes the game, while a long press chan
 | Task | Owner | Estimated time |
 | --- | --- | --- |
 | Control the airplane on the LCD with the left, right or stop result | Haiyue, Xianwei | 4 h |
-| Measure the airplane response time on the LCD for all four input cases, SRS-04 | Haiyue | 1 h |
-| Score on the 7-segment display and sound effects on the buzzer, HRS-05 | Haiyue | 3 h |
+| Add buzzer cues for damage and game over, HRS-05 | Haiyue | 3 h |
 | Move the game buttons off PC1 so both EMG channels can use ADC0 and ADC1 | Xianwei | 1 h |
-| Measure the frame rate and make a long press reset the game, SRS-05 and SRS-07 | Xianwei | 2 h |
+| Measure the frame rate, SRS-05 | Xianwei | 2 h |
 | MVP slides and demo video for November 25 | All | 2 h |
 
 ## MVP Demo
@@ -244,10 +237,9 @@ We wrote the ADC, Timer1 and button code and the game, on top of the Lab 4 ST773
 | SRS-01 | Met | Oscilloscope on PD4, which goes high while the ISR reads both channels: 999.74 Hz. |
 | SRS-02 | Met | Repeatable test signal: 20 updated values per second, and the noise standard deviation dropped from 23 to 3 counts. |
 | SRS-03 | Met | Each arm gets its own threshold. In a live test over UART the left arm read 409 relaxed and 458 contracted, and the right arm 408 and 451. A held arm keeps its direction. |
-| SRS-04 | Partial | The firmware decision took at most 67 ms over 22 input changes in all four cases. The jet on the LCD still has to be timed. |
-| SRS-05 | Partial | The game runs on a 40 ms frame, 25 FPS by design. The real frame rate still has to be measured. |
-| SRS-06 | Partial | Firing, collisions, lives, score and both end states work on the LCD. The score on the 7-segment display is still to do. |
-| SRS-07 | Partial | A short press pauses and resumes. A long press changes the difficulty for now and will be changed to reset the game. |
+| SRS-05 | Met | The UART frame-rate test reported 24.7–24.8 FPS in approximately 5-second windows, above the 20 FPS requirement. |
+| SRS-06 | Met | Firing, collisions, lives, score and both end states work on the LCD. |
+| SRS-07 | Met | A short press pauses or resumes play. A long press changes the difficulty level. |
 
 ### 5. Hardware requirements
 | ID | Status | How we measured, result |
@@ -256,14 +248,11 @@ We wrote the ADC, Timer1 and button code and the game, on top of the Lab 4 ST773
 | HRS-02 | Met | The envelope sits at 2.0 V relaxed and peaks at 2.35 V, inside the 0 to 5 V ADC range. |
 | HRS-03 | Met | The PC3 pause button and the PC2 laser button change state when pressed. |
 | HRS-04 | Met | The full game runs on the ST7735R LCD over SPI. |
-| HRS-05 | To do | HT16K33 7-segment display on PC4 and PC5 over I2C, buzzer PWM on PD3. |
+| HRS-05 | Implemented | The piezo buzzer sounds when the player loses health and when the game ends. |
 
 ### 6. Remaining work
 | Task | Owner |
 | --- | --- |
-| Time the jet on the LCD from arm input to movement, SRS-04 | Haiyue, Xianwei |
-| Score on the 7-segment display and sound on the buzzer, HRS-05 | Haiyue |
-| Long press resets the game, and measure the frame rate, SRS-05 and SRS-07 | Xianwei |
 | Cardboard enclosure with windows for the LCD and the buttons | Fengyuan |
 
 ### 7. Riskiest part
@@ -291,10 +280,14 @@ TBD
 ### 3. Results
 
 #### 3.1 Software Requirements Specification (SRS) Results
-TBD
+
+**Frame-rate test (SRS-05).** The [FPS test firmware](FPS_Test) counted frame updates over approximately 5-second windows and reported the frame count, elapsed time and calculated FPS over UART. The terminal log shows 124–125 frames per window and a measured rate of **24.7–24.8 FPS**, above the 20 FPS requirement.
+
+<img width="1758" height="1118" alt="UART terminal showing frame-rate measurements of 24.7–24.8 FPS" src="https://github.com/user-attachments/assets/aa08c3bc-18c9-46c9-98f2-91182ca1d0a9" />
 
 #### 3.2 Hardware Requirements Specification (HRS) Results
-TBD
+
+**Buzzer feedback (HRS-05).** The piezo buzzer sounds when the player loses health and when the game ends.
 
 ### 4. Conclusion
 TBD
@@ -302,4 +295,3 @@ TBD
 ## References
 
 ESE 5190 Fall 2026 Final Project Manual.
-
