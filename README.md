@@ -283,7 +283,7 @@ TBD
 
 **Frame-rate test (SRS-04).** The [FPS test firmware](FPS_Test) counted frame updates over approximately 5-second windows and reported the frame count, elapsed time and calculated FPS over UART. The terminal log shows 124–125 frames per window and a measured rate of **24.7–24.8 FPS**, above the 20 FPS requirement.
 
-<img width="1758" height="1118" alt="UART terminal showing frame-rate measurements of 24.7–24.8 FPS" src="https://github.com/user-attachments/assets/aa08c3bc-18c9-46c9-98f2-91182ca1d0a9" />
+![UART terminal showing frame-rate measurements of 24.7–24.8 FPS](docs/mvp/srs04_fps.png)
 
 #### 3.2 Hardware Requirements Specification (HRS) Results
 
