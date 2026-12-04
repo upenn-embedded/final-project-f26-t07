@@ -172,7 +172,11 @@ HRS-04: The game runs on the ST7735 LCD over SPI.
 
 HRS-03: Two pushbuttons on PC1 and PC2 are used as GPIO inputs with debouncing.
 
-SRS-04: The game uses a 40 ms update interval, targeting 25 FPS. See the frame-rate test results below.
+SRS-04: The game uses a 40 ms update interval, targeting 25 FPS.
+
+**Frame-rate test (SRS-04).** The [FPS test firmware](FPS_Test) counted frame updates over approximately 5-second windows and reported the frame count, elapsed time and calculated FPS over UART. The terminal log shows 124–125 frames per window and a measured rate of **24.7–24.8 FPS**, above the 20 FPS requirement.
+
+![UART terminal showing frame-rate measurements of 24.7–24.8 FPS](docs/mvp/srs04_fps.png)
 
 SRS-05: The main game features, including enemies, bosses, scoring, buffs, and the ultimate laser, are implemented. The score is displayed on the LCD.
 
@@ -305,10 +309,6 @@ How we plan to de-risk it:
 | SRS-06 — Button controls | A short press paused or resumed play, and a long press changed the difficulty. | Met |
 
 [PD4 oscilloscope trace (SRS-01)](docs/sprint2/srs01_pd4_1khz.jpg) · [Smoothing test plot (SRS-02)](docs/sprint1/srs02_plot.png) · [Calibration UART capture (SRS-03)](docs/sprint2/srs03_calibration_both.png)
-
-**Frame-rate test (SRS-04).** The [FPS test firmware](FPS_Test) counted frame updates over approximately 5-second windows and reported the frame count, elapsed time and calculated FPS over UART. The terminal log shows 124–125 frames per window and a measured rate of **24.7–24.8 FPS**, above the 20 FPS requirement.
-
-![UART terminal showing frame-rate measurements of 24.7–24.8 FPS](docs/mvp/srs04_fps.png)
 
 #### 3.2 Hardware Requirements Specification (HRS) Results
 
