@@ -275,6 +275,22 @@ How we plan to de-risk it:
 
 ### 2. Images
 
+![Dual-forearm EMG setup with a MyoWare sensor on each arm.](docs/mvp/1f4ac6dd181495316e576f22b1a77a12.jpg)
+
+*Dual-forearm EMG setup with a MyoWare sensor on each arm.*
+
+![Inside the enclosure: breadboard circuitry, LCD calibration screen and USB power bank.](docs/mvp/c09359324feec879a6b1bfd5d1874607.jpg)
+
+*Inside the enclosure: breadboard circuitry, LCD calibration screen and USB power bank.*
+
+![Front view of the Team 7 cardboard enclosure with the lid propped open.](docs/mvp/0675b8469649ac41aa115ff5da957801.jpg)
+
+*Front view of the Team 7 cardboard enclosure with the lid propped open.*
+
+![Side view of the enclosure showing the sensor leads routed through the wall.](docs/mvp/43e51db85e908541caa85e14763e409e.jpg)
+
+*Side view of the enclosure showing the sensor leads routed through the wall.*
+
 ### 3. Results
 
 #### 3.1 Software Requirements Specification (SRS) Results
