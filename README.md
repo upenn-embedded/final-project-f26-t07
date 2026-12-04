@@ -272,14 +272,23 @@ How we plan to de-risk it:
 ## Final Report
 
 ### 1. Video
-TBD
 
 ### 2. Images
-TBD
 
 ### 3. Results
 
 #### 3.1 Software Requirements Specification (SRS) Results
+
+| ID | Test and result | Status |
+| --- | --- | --- |
+| SRS-01 — EMG sampling | We probed PD4, which goes high while the Timer1 ISR reads both ADC channels. The scope measured 999.74 Hz, within the 1,000 samples/s ±5% requirement for each channel. | Met |
+| SRS-02 — Smoothing | We applied a repeatable test signal and compared the input and smoothed output. Averaging 50 samples produced 20 updates/s against a 10 updates/s minimum, and the reported noise standard deviation fell from about 23 to 3 ADC counts. | Met |
+| SRS-03 — Per-arm calibration | With both sensors attached, the UART log recorded relaxed and contracted readings of 411 and 458 for the left arm and 413 and 503 for the right. The midpoint thresholds in this test were 434 and 458, respectively. Each channel calibrated separately. | Met |
+| SRS-04 — Frame rate | The UART test measured 24.7–24.8 FPS against a minimum of 20 FPS. | Met |
+| SRS-05 — Gameplay | The gameplay check covered automatic fire, collisions, lives, score on the LCD, and the win and game-over states. | Met |
+| SRS-06 — Button controls | A short press paused or resumed play, and a long press changed the difficulty. | Met |
+
+[PD4 oscilloscope trace (SRS-01)](docs/sprint2/srs01_pd4_1khz.jpg) · [Smoothing test plot (SRS-02)](docs/sprint1/srs02_plot.png) · [Calibration UART capture (SRS-03)](docs/sprint2/srs03_calibration_both.png)
 
 **Frame-rate test (SRS-04).** The [FPS test firmware](FPS_Test) counted frame updates over approximately 5-second windows and reported the frame count, elapsed time and calculated FPS over UART. The terminal log shows 124–125 frames per window and a measured rate of **24.7–24.8 FPS**, above the 20 FPS requirement.
 
@@ -287,10 +296,21 @@ TBD
 
 #### 3.2 Hardware Requirements Specification (HRS) Results
 
-**Buzzer feedback (HRS-05).** The piezo buzzer sounds when the player loses health and when the game ends.
+| ID | Test and result | Status |
+| --- | --- | --- |
+| HRS-01 — Independent EMG channels | During MVP testing, each channel's envelope rose when its corresponding arm contracted. The dual-arm calibration log records separate relaxed and contracted readings for both channels. | Met |
+| HRS-02 — Analog conditioning and ADC range | On the left channel, the oscilloscope measured about 2.0 V at rest and up to 2.35 V during contraction. Both measurements were inside the ADC's 0–5 V input range. | Met |
+| HRS-03 — GPIO button inputs | The MVP hardware check showed the PC3 pause and PC2 laser GPIO inputs changing state when pressed. | Met |
+| HRS-04 — SPI LCD | We ran the integrated game on the 128 × 160 ST7735R LCD over SPI and observed the airplane, enemies and game status during play. | Met |
+| HRS-05 — Buzzer feedback | The piezo buzzer sounds when the player loses health and when the game ends. | Met |
+
+[Dual-arm UART capture (HRS-01)](docs/sprint2/srs03_calibration_both.png) · [Left-channel oscilloscope capture (HRS-02)](docs/sprint2/emg_left_scope.jpg) · [MVP LCD demonstration (HRS-04)](docs/mvp/emg_play.jpg)
 
 ### 4. Conclusion
-TBD
+
+We integrated two forearm EMG channels with a standalone airplane game. The player can steer with either arm while the ATmega328PB samples both channels, processes the signals and updates the LCD. The UART test measured 24.7–24.8 FPS against the 20 FPS target.
+
+The main challenge was getting a repeatable control signal from a small, variable EMG envelope. We increased the envelope-stage gain while keeping the same cutoff, calibrated each arm separately and used different activation and release thresholds to make steering more stable. Electrode condition and 60 Hz pickup affected the signal during development. If we repeated the project, we would test electrode placement, calibration repeatability and control stability across more players earlier in the schedule.
 
 ## References
 
