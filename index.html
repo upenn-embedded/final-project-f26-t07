@@ -1,0 +1,49 @@
+---
+layout: null
+---
+{%- capture readme -%}{% include_relative README.md %}{%- endcapture -%}
+{%- assign report = readme | split: '## Final Report' | last | split: '## References' | first | strip -%}
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>EMG Sky Defender | Final Report</title>
+  <style>
+    :root { color-scheme: light; font-family: system-ui, sans-serif; color: #182537; background: #f4f7fa; }
+    * { box-sizing: border-box; }
+    body { margin: 0; line-height: 1.65; }
+    header { background: #13263e; color: white; padding: 3rem max(1.25rem, calc((100% - 64rem) / 2)); }
+    header p { margin: 0; color: #bbd8eb; }
+    h1 { margin: .25rem 0; font-size: clamp(2rem, 6vw, 3.5rem); line-height: 1.1; }
+    main { max-width: 68rem; margin: 0 auto; padding: 2rem clamp(1rem, 4vw, 2rem) 4rem; }
+    nav { display: flex; flex-wrap: wrap; gap: .5rem 1.25rem; margin-bottom: 2rem; }
+    a { color: #075985; text-underline-offset: .2em; }
+    a:focus-visible { outline: 2px solid currentColor; outline-offset: 3px; }
+    h3 { font-size: 1.5rem; border-bottom: 1px solid #c9d5df; padding-bottom: .4rem; margin-top: 2rem; }
+    h4 { font-size: 1.12rem; }
+    table { width: 100%; border-collapse: collapse; background: white; font-size: .95rem; }
+    th, td { padding: .65rem; border: 1px solid #c9d5df; text-align: left; vertical-align: top; }
+    th { background: #e1edf6; }
+    img { display: block; max-width: 100%; height: auto; border: 1px solid #c9d5df; }
+    @media (max-width: 36rem) { th, td { padding: .4rem; overflow-wrap: anywhere; } }
+  </style>
+</head>
+<body>
+  <header>
+    <p>ESE 5190 · Fall 2026 · Team 7 · Muscle Memory</p>
+    <h1>EMG Sky Defender</h1>
+    <p>Final Project Report</p>
+  </header>
+  <main>
+    <nav aria-label="Report sections">
+      <a href="#1-video">Video</a>
+      <a href="#2-images">Images</a>
+      <a href="#3-results">Results</a>
+      <a href="#4-conclusion">Conclusion</a>
+      <a href="https://github.com/upenn-embedded/final-project-f26-t07">Project repository</a>
+    </nav>
+    {{ report | markdownify }}
+  </main>
+</body>
+</html>
