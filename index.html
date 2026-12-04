@@ -26,6 +26,8 @@ layout: null
     th, td { padding: .65rem; border: 1px solid #c9d5df; text-align: left; vertical-align: top; }
     th { background: #e1edf6; }
     img { display: block; max-width: 100%; height: auto; border: 1px solid #c9d5df; }
+    .fps-evidence > :first-child { margin-top: 0; }
+    .fps-evidence > :last-child { margin-bottom: 0; }
     @media (max-width: 36rem) { th, td { padding: .4rem; overflow-wrap: anywhere; } }
   </style>
 </head>
@@ -43,7 +45,18 @@ layout: null
       <a href="#4-conclusion">Conclusion</a>
       <a href="https://github.com/upenn-embedded/final-project-f26-t07">Project repository</a>
     </nav>
-    {{ report | markdownify }}
+    {%- assign fps_heading = '**Frame-rate test (SRS-04).**' -%}
+    {%- assign fps_summary = '<td>The UART test measured 24.7–24.8 FPS against a minimum of 20 FPS.</td>' -%}
+    {%- assign full_report_html = report | markdownify -%}
+    {%- if report contains fps_heading and full_report_html contains fps_summary -%}
+      {%- assign fps_details = report | split: fps_heading | last | split: '#### 3.2 Hardware Requirements' | first -%}
+      {%- assign fps_section = fps_heading | append: fps_details -%}
+      {%- assign report_without_fps = report | remove_first: fps_section | markdownify -%}
+      {%- capture fps_cell -%}<td class="fps-evidence">{{ fps_section | markdownify }}</td>{%- endcapture -%}
+      {{ report_without_fps | replace_first: fps_summary, fps_cell }}
+    {%- else -%}
+      {{ full_report_html }}
+    {%- endif -%}
   </main>
 </body>
 </html>
