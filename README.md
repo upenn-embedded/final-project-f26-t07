@@ -277,9 +277,9 @@ How we plan to de-risk it:
 
 ### 1. Video
 
-<video controls playsinline preload="metadata" width="960" style="max-width: 100%; height: auto" src="https://upenn-embedded.github.io/final-project-f26-t07/docs/mvp/final-demo.mp4"></video>
+<video controls playsinline preload="metadata" width="960" style="max-width: 100%; height: auto" src="https://upenn-embedded.github.io/final-project-f26-t07/docs/mvp/final-demo-1080p.mp4"></video>
 
-[Open the final demonstration video](https://upenn-embedded.github.io/final-project-f26-t07/docs/mvp/final-demo.mp4)
+[Open the final demonstration video](https://upenn-embedded.github.io/final-project-f26-t07/docs/mvp/final-demo-1080p.mp4)
 
 ### 2. Images
 
