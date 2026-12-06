@@ -277,6 +277,10 @@ How we plan to de-risk it:
 
 ### 1. Video
 
+<video controls playsinline preload="metadata" width="960" style="max-width: 100%; height: auto" src="https://upenn-embedded.github.io/final-project-f26-t07/docs/mvp/final-demo.mp4"></video>
+
+[Open the final demonstration video](https://upenn-embedded.github.io/final-project-f26-t07/docs/mvp/final-demo.mp4)
+
 ### 2. Images
 
 ![Dual-forearm EMG setup with a MyoWare sensor on each arm.](docs/mvp/1f4ac6dd181495316e576f22b1a77a12.jpg)
