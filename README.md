@@ -10,9 +10,9 @@
 | Xianwei Xu       | xianwei@engineering.upenn.edu |
 | Haiyue Zhuang    | zhuang2@engineering.upenn.edu |
 
-**GitHub Repository URL:** https://github.com/upenn-embedded/final-project-f26-t07
+**GitHub Repository URL:** [upenn-embedded/final-project-f26-t07](https://github.com/upenn-embedded/final-project-f26-t07)
 
-**GitHub Pages Website URL:** [for final submission]*
+**GitHub Pages Website URL:** [Team 7 Muscle Memory website](https://upenn-embedded.github.io/final-project-f26-t07/)
 
 ## Final Project Proposal
 
@@ -260,7 +260,7 @@ We wrote the ADC, Timer1 and button code and the game, on top of the Lab 4 ST773
 | Cardboard enclosure with windows for the LCD and the buttons | Fengyuan |
 
 ### 7. Riskiest part
-The riskiest part is the EMG signal itself，it is small and changes from day to day. The left arm went from 409 relaxed to 458 contracted, only 49 counts or about 0.24 V apart. Old electrodes gave a clear response one day and almost none the next, and the lab environment can add 60 Hz pickup.
+The riskiest part is the EMG signal itself. It is small and changes from day to day. The left arm went from 409 relaxed to 458 contracted, only 49 counts or about 0.24 V apart. Old electrodes gave a clear response one day and almost none the next, and the lab environment can add 60 Hz pickup.
 
 How we plan to de-risk it:
 1. New electrodes and an alcohol wipe for every session.
@@ -283,9 +283,9 @@ How we plan to de-risk it:
 
 ### 2. Images
 
-![Dual-forearm EMG setup with a MyoWare sensor on each arm.](docs/mvp/1f4ac6dd181495316e576f22b1a77a12.jpg)
+![Dual-arm EMG setup with a MyoWare sensor on each arm.](docs/mvp/1f4ac6dd181495316e576f22b1a77a12.jpg)
 
-*Dual-forearm EMG setup with a MyoWare sensor on each arm.*
+*Dual-arm EMG setup with a MyoWare sensor on each arm.*
 
 ![Inside the enclosure: breadboard circuitry, LCD calibration screen and USB power bank.](docs/mvp/c09359324feec879a6b1bfd5d1874607.jpg)
 
@@ -307,7 +307,7 @@ How we plan to de-risk it:
 | --- | --- | --- |
 | SRS-01 — EMG sampling | We probed PD4, which goes high while the Timer1 ISR reads both ADC channels. The scope measured 999.74 Hz, within the 1,000 samples/s ±5% requirement for each channel. | Met |
 | SRS-02 — Smoothing | We applied a repeatable test signal and compared the input and smoothed output. Averaging 50 samples produced 20 updates/s against a 10 updates/s minimum, and the reported noise standard deviation fell from about 23 to 3 ADC counts. | Met |
-| SRS-03 — Per-arm calibration | With both sensors attached, the UART log recorded relaxed and contracted readings of 411 and 458 for the left arm and 413 and 503 for the right. The midpoint thresholds in this test were 434 and 458, respectively. Each channel calibrated separately. | Met |
+| SRS-03 — Per-arm calibration | Each arm is calibrated separately on the LCD. In our test the left arm read 411 relaxed and 458 contracted, and the right arm read 413 and 503. An arm turns on at one quarter of its range and off below one eighth. | Met |
 | SRS-04 — Frame rate | The UART test measured 24.7–24.8 FPS against a minimum of 20 FPS. | Met |
 | SRS-05 — Gameplay | The gameplay check covered automatic fire, collisions, lives, score on the LCD, and the win and game-over states. | Met |
 | SRS-06 — Button controls | A short press paused or resumed play, and a long press changed the difficulty. | Met |
@@ -322,13 +322,13 @@ How we plan to de-risk it:
 | HRS-02 — Analog conditioning and ADC range | On the left channel, the oscilloscope measured about 2.0 V at rest and up to 2.35 V during contraction. Both measurements were inside the ADC's 0–5 V input range. | Met |
 | HRS-03 — GPIO button inputs | The MVP hardware check showed the PC3 pause and PC2 laser GPIO inputs changing state when pressed. | Met |
 | HRS-04 — SPI LCD | We ran the integrated game on the 128 × 160 ST7735R LCD over SPI and observed the airplane, enemies and game status during play. | Met |
-| HRS-05 — Buzzer feedback | The piezo buzzer sounds when the player loses health and when the game ends. | Met |
+| HRS-05 — Buzzer feedback | Timer2 drives the piezo buzzer on PD3 through a MOSFET. When the player loses health it gives a short beep at about 2 kHz for 100 ms, and when the game ends it plays a long beep at about 1 kHz for 600 ms. Both cues can be heard in the final video. | Met |
 
 [Dual-arm UART capture (HRS-01)](docs/sprint2/srs03_calibration_both.png) · [Left-channel oscilloscope capture (HRS-02)](docs/sprint2/emg_left_scope.jpg) · [MVP LCD demonstration (HRS-04)](docs/mvp/emg_play.jpg)
 
 ### 4. Conclusion
 
-We integrated two forearm EMG channels with a standalone airplane game. The player can steer with either arm while the ATmega328PB samples both channels, processes the signals and updates the LCD. The UART test measured 24.7–24.8 FPS against the 20 FPS target.
+We integrated two arm EMG channels with a standalone airplane game. The player can steer with either arm while the ATmega328PB samples both channels, processes the signals and updates the LCD. The UART test measured 24.7–24.8 FPS against the 20 FPS target.
 
 The main challenge was getting a repeatable control signal from a small, variable EMG envelope. We increased the envelope-stage gain while keeping the same cutoff, calibrated each arm separately and used different activation and release thresholds to make steering more stable. Electrode condition and 60 Hz pickup affected the signal during development. If we repeated the project, we would test electrode placement, calibration repeatability and control stability across more players earlier in the schedule.
 
